@@ -84,7 +84,7 @@ python server/test_server.py
 
 ## Project status and limitations
 
-This is a personal-use prototype for a trusted private network. This snapshot verified browser login, sample data, PDF rendering, and ink display locally. iPad hardware, Windows launchers, GPU inference, and macOS deployment were outside that verification. Transcription needs the worker and a local model. Canvas, Ollama, and ONLYOFFICE are optional integrations with separate setup. Backups, account recovery, and access management are operator responsibilities. The npm audit reported one moderate and two high findings in the existing dependency set. Vite also flagged large client bundles.
+This is a personal-use prototype for a trusted private network. This snapshot verified browser login, sample data, PDF rendering, and ink display locally. iPad hardware, Windows launchers, GPU inference, and macOS deployment were outside that verification. Transcription needs the worker and a local model. Canvas, Ollama, and ONLYOFFICE are optional integrations with separate setup. Backups, account recovery, and access management are operator responsibilities. `npm audit fix` without `--force` updated source-map-js past GHSA-68fv-2mgg-jv7q. Two toolchain findings remain because clearing them would install Vite 8: esbuild is moderate (GHSA-67mh-4wv8-2f99, development server) and Vite is high (development-server issues through Vite 6.4.3, including GHSA-587h-7wmj-h5pm). Vite also warned that the client bundle is larger than 500 kB.
 
 ## Repo layout
 
@@ -100,6 +100,7 @@ notedawg/
 ├── worker/            Transcription CLI, prompts, and optional Windows helpers
 ├── .env.example
 ├── LICENSE
+├── LICENSING.md
 ├── README.md
 └── REFLECTION.md
 ```
