@@ -28,7 +28,7 @@ These tools worked on this project:
 - Claude Code with Claude Fable 5 co-wrote the code with me for v1.0 to v1.8: the contracts, server, worker, React PWA, ink engine, login, live notes, ONLYOFFICE bridge, and share links.
 - Claude, committing under its own agent identity, built v1.9 to v1.12: feedback capture, split pane, Ollama auto-start, the PDF text layer, office document save fixes with an SSRF fix, and PUP v1.12.
 - Claude Code with Claude Opus 5 wrote the v1.14 PUP shared-document feature and a server hardening script, then fixed that script.
-- Cursor co-authored the portfolio review commit that applied the source-map-js audit fix and wrote the limitations text.
+- Cursor co-authored the portfolio review commit that applied the source-map-js audit fix and updated the limitations text to name the remaining advisories.
 
 The app also calls models while it runs:
 
@@ -36,7 +36,7 @@ The app also calls models while it runs:
 - Ollama running llama3.2 locally extracts live lecture notes and runs PUP, the in-lecture study partner. A regex fallback covers the notes when Ollama is down, and the model is unloaded after a session.
 - In my full setup, a scheduled Claude Code skill (not included in this snapshot) drives the worker, writes style notes from transcripts, posts lecture action items, and triages in-app feedback.
 
-This portfolio copy was prepared by Codex, independently reviewed by Grok, and orchestrated and leak-screened by Claude Code, with me directing and approving.
+This portfolio copy was prepared by Codex, reviewed by Grok, and orchestrated and leak-screened by Claude Code, with me directing and approving.
 
 ## Architecture
 
