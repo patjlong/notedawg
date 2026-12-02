@@ -1,0 +1,134 @@
+[
+  {
+    "id": "ds210",
+    "name": "Data Systems",
+    "vaultFolder": "Data Systems",
+    "recordingAllowed": false,
+    "lockedOff": false,
+    "color": "#5a67c7",
+    "order": 1,
+    "canvasCourseId": 900001,
+    "meeting": {
+      "days": [
+        1,
+        3
+      ],
+      "start": "10:00",
+      "end": "11:15",
+      "room": "North Hall 204"
+    },
+    "pupAllowed": false,
+    "pupLockedOff": false,
+    "aiUseLog": null
+  },
+  {
+    "id": "net230",
+    "name": "Network Design",
+    "vaultFolder": "Network Design",
+    "recordingAllowed": false,
+    "lockedOff": false,
+    "color": "#258c82",
+    "order": 2,
+    "canvasCourseId": 900002,
+    "meeting": {
+      "days": [
+        1,
+        3
+      ],
+      "start": "14:30",
+      "end": "15:45",
+      "room": "Pine Lab 12"
+    },
+    "pupAllowed": false,
+    "pupLockedOff": false,
+    "aiUseLog": null
+  },
+  {
+    "id": "ixd240",
+    "name": "Interaction Design",
+    "vaultFolder": "Interaction Design",
+    "recordingAllowed": false,
+    "lockedOff": false,
+    "color": "#a85489",
+    "order": 3,
+    "canvasCourseId": 900003,
+    "meeting": {
+      "days": [
+        2,
+        4
+      ],
+      "start": "09:30",
+      "end": "10:45",
+      "room": "Studio B"
+    },
+    "pupAllowed": false,
+    "pupLockedOff": false,
+    "aiUseLog": null
+  },
+  {
+    "id": "se310",
+    "name": "Software Studio",
+    "vaultFolder": "Software Studio",
+    "recordingAllowed": false,
+    "lockedOff": true,
+    "color": "#c97239",
+    "order": 4,
+    "canvasCourseId": 900004,
+    "meeting": {
+      "days": [
+        2,
+        4
+      ],
+      "start": "13:00",
+      "end": "14:15",
+      "room": "West Hall 118"
+    },
+    "pupAllowed": false,
+    "pupLockedOff": false,
+    "aiUseLog": null
+  },
+  {
+    "id": "ai320",
+    "name": "Applied Machine Learning",
+    "vaultFolder": "Applied Machine Learning",
+    "recordingAllowed": false,
+    "lockedOff": false,
+    "color": "#3b78bc",
+    "order": 5,
+    "canvasCourseId": 900005,
+    "meeting": {
+      "days": [
+        3,
+        5
+      ],
+      "start": "11:00",
+      "end": "12:15",
+      "room": "River Lab 7"
+    },
+    "pupAllowed": false,
+    "pupLockedOff": false,
+    "aiUseLog": null
+  },
+  {
+    "id": "pm340",
+    "name": "Technology Project Management",
+    "vaultFolder": "Technology Project Management",
+    "recordingAllowed": false,
+    "lockedOff": false,
+    "color": "#8a60ae",
+    "order": 6,
+    "canvasCourseId": 900006,
+    "meeting": {
+      "days": [
+        2,
+        5
+      ],
+      "start": "15:00",
+      "end": "16:15",
+      "room": "Cedar Hall 302"
+    },
+    "pupAllowed": false,
+    "pupLockedOff": true,
+    "aiUseLog": null
+  }
+]

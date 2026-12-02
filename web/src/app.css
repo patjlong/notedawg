@@ -1,0 +1,2355 @@
+/*
+ * NoteDawg UI. Warm dark theme in the KODA signature palette, no framework.
+ * Palette source: koda-design-system kodaTheme.ts (contrast-verified):
+ *   ink #1F1915 bg | cream #F5EFE4 text 15.19:1 | warm gray #c9beac 9.47:1
+ *   gold #D8A05C accent 7.53:1 on ink | rust fill #a75621 + white 5.26:1
+ * Contrast rule (hard): never light gray text on white. Secondary text on the
+ * dark background stays at #c9beac or lighter-never-dimmer; text on the paper
+ * page surface uses #1F1915 (body) and #4a4038 (secondary) or darker.
+ */
+
+:root {
+  --bg: #1f1915;
+  --bg-raised: #2a221b;
+  --bg-overlay: #362c22;
+  --border: #4a4038;
+  --text: #f5efe4;
+  --text-dim: #c9beac;
+  --accent: #d8a05c;
+  --accent-soft: #3d2f1c;
+  --rust: #b96025;
+  --rust-fill: #a75621;
+  --rust-deep: #783e18;
+  --cream: #f5efe4;
+  --danger: #ff5c6c;
+  --danger-deep: #b3122e;
+  --amber: #ffb454;
+  --ok: #3ecf8e;
+  --paper: #fbf8f2;
+  --paper-text: #1f1915;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Outfit Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+#root {
+  height: 100%;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.dim {
+  color: var(--text-dim);
+}
+
+.error-line {
+  color: var(--danger);
+  padding: 0 16px;
+}
+
+input,
+textarea {
+  font: inherit;
+}
+
+input[type="text"],
+input[type="password"],
+input:not([type]) {
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  border: 1px solid var(--border);
+  background: var(--bg-overlay);
+  color: var(--text);
+  border-radius: 10px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 16px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 120ms ease;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn.primary {
+  background: var(--rust-fill);
+  border-color: var(--rust-fill);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn.primary:hover {
+  background: var(--rust);
+  border-color: var(--rust);
+}
+
+.btn.primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn.ghost {
+  background: transparent;
+}
+
+.btn.ghost.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.btn.small {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+/* ---------- sync badge ---------- */
+
+.sync-badge {
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--text);
+  pointer-events: none;
+}
+
+.sync-badge .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.sync-badge.online .dot {
+  background: var(--ok);
+}
+
+.sync-badge.syncing .dot {
+  background: var(--amber);
+}
+
+.sync-badge.offline .dot {
+  background: var(--danger);
+}
+
+/* ---------- login gate + crash screen ---------- */
+
+.login-gate,
+.crash {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+}
+
+/* the old .token-card, renamed: same card carries spinner/login/setup */
+.login-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(360px, 100%);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+}
+
+/* inline field/credential error on the login + setup cards */
+.field-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* session check in flight: gold ring over the card */
+.login-spinner {
+  width: 28px;
+  height: 28px;
+  margin: 6px auto 0;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: login-spin 800ms linear infinite;
+}
+
+@keyframes login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+/* ---------- library ---------- */
+
+.library {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+}
+
+.library-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0 20px;
+}
+
+.library-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* "Now: Data Systems until 11:15 AM - North Hall 204" schedule banner */
+.now-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.now-banner.static {
+  cursor: default;
+}
+
+.now-banner .now-text {
+  min-width: 0;
+}
+
+.class-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.class-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 84px;
+  padding: 16px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--accent);
+  border-radius: 14px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 180ms ease;
+}
+
+.class-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  border-top-width: 4px;
+}
+
+.class-card:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.note-row {
+  transition: border-color 180ms ease;
+}
+
+.note-row:hover {
+  border-color: var(--accent);
+}
+
+/* ---------- brand: lockup + corner mascot ---------- */
+
+.lockup {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 12px;
+}
+
+.lockup.header {
+  width: auto;
+  max-width: none;
+  height: 40px;
+  margin: 0;
+}
+
+.mascot-corner {
+  position: fixed;
+  right: calc(14px + env(safe-area-inset-right));
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 5;
+  width: clamp(84px, 14vw, 132px);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 22px rgba(15, 10, 6, 0.5);
+  animation: mascot-in 500ms ease both, mascot-float 6s ease-in-out 500ms infinite;
+}
+
+@keyframes mascot-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mascot-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-corner {
+    animation: none;
+  }
+}
+
+.class-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  margin-right: 6px;
+}
+
+.notes-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notes-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 8px;
+}
+
+.notes-head h2 {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+}
+
+.new-note-row {
+  display: flex;
+  gap: 8px;
+}
+
+.new-note-row input {
+  flex: 1;
+}
+
+.note-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 16px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.note-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.note-date {
+  color: var(--text-dim);
+  font-size: 13px;
+  flex: 0 0 auto;
+}
+
+/* ---------- v1.5: new-note title suggestion chips ---------- */
+
+.suggest-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.suggest-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 120ms ease;
+}
+
+.suggest-chip:hover {
+  border-color: var(--accent);
+}
+
+.suggest-chip:active {
+  transform: scale(0.98);
+}
+
+.suggest-chip.selected {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.suggest-title {
+  font-weight: 600;
+}
+
+/* Dimmed reason ("in class now", "due Wed"); --text-dim on the overlay /
+   accent-soft chip backgrounds stays within the vault contrast rule. */
+.suggest-reason {
+  color: var(--text-dim);
+  font-size: 13px;
+  flex: 0 0 auto;
+}
+
+/* ---------- calendar ---------- */
+
+.calendar {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+}
+
+.cal-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 12px;
+}
+
+.cal-title {
+  flex: 1;
+  font-size: 18px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cal-nav .btn {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.cal-section {
+  margin-bottom: 6px;
+}
+
+.cal-day {
+  margin: 16px 0 8px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text-dim);
+}
+
+.cal-day.overdue-head {
+  color: var(--danger);
+}
+
+.agenda-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.agenda-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 14px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.agenda-item:hover {
+  border-color: var(--accent);
+}
+
+.agenda-title-link {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.agenda-title-link:hover {
+  color: var(--accent);
+}
+
+.agenda-item.done .agenda-title {
+  color: var(--text-dim);
+  text-decoration: line-through;
+}
+
+.agenda-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.agenda-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  color: var(--text-dim);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* lecture-action done checkbox: 24px control inside a 44px tap area */
+.agenda-done {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -8px -6px -8px -14px;
+  cursor: pointer;
+}
+
+.agenda-done input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* kind chips: muted tinted backgrounds, text kept at >= ~7:1 on the tint */
+.kind-chip {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.kind-chip.assignment {
+  background: #1e3a5f;
+  color: #a8cdf8;
+}
+
+.kind-chip.quiz {
+  background: #4a3a12;
+  color: #ffd08a;
+}
+
+.kind-chip.exam {
+  background: #4d1f27;
+  color: #ff9aa5;
+}
+
+.kind-chip.event {
+  background: #14402e;
+  color: #8fe6bd;
+}
+
+.kind-chip.lecture-action {
+  background: #3d2f1c;
+  color: #ffd9a8;
+}
+
+/* ---------- editor layout ---------- */
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.editor-header {
+  order: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-raised);
+}
+
+.editor-title {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.editor-title strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.editor-title .dim {
+  font-size: 12px;
+}
+
+.zoom-group {
+  display: flex;
+  gap: 4px;
+}
+
+.page-scroller {
+  order: 1;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+.page-stack {
+  position: relative;
+}
+
+.page-wrap {
+  position: relative;
+  background: var(--paper);
+  border-radius: 4px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.page-bg,
+.ink-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ink-layer {
+  touch-action: none;
+}
+
+.page-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-raised);
+  border: 1px dashed var(--border);
+  border-radius: 4px;
+  color: var(--text-dim);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+/* ---------- text blocks (on the white page surface) ---------- */
+
+.textblock {
+  position: absolute;
+  color: var(--paper-text);
+  line-height: 1.3;
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 1.3em;
+  z-index: 3;
+}
+
+.textblock.editable {
+  outline: 1px dashed var(--accent);
+  cursor: text;
+}
+
+textarea.textblock {
+  background: rgba(185, 96, 37, 0.07);
+  border: 1px dashed var(--accent);
+  border-radius: 2px;
+  padding: 0;
+  margin: 0;
+  resize: none;
+  min-height: 3em;
+  overflow: hidden;
+}
+
+/* ---------- toolbar (bottom bar narrow, top bar wide) ---------- */
+
+.toolbar {
+  order: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* Wrap rather than scroll. Dragging the divider narrow used to push the pen
+     colours and sizes off the edge behind a scrollbar, which is exactly the
+     moment they are hardest to reach. Wrapping keeps every control reachable
+     at any width; the bar grows a row instead of hiding half its buttons. */
+  flex-wrap: wrap;
+  row-gap: 6px;
+  overflow-x: visible;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  background: var(--bg-raised);
+  border-top: 1px solid var(--border);
+}
+
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.tool-group + .tool-group {
+  border-left: 1px solid var(--border);
+  padding-left: 10px;
+}
+
+.tool-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-overlay);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.tool-btn {
+  transition: border-color 180ms ease, background-color 180ms ease, transform 120ms ease;
+}
+
+.tool-btn:active {
+  transform: scale(0.98);
+}
+
+.tool-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--cream);
+}
+
+.swatch {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  padding: 0;
+}
+
+.swatch.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.tool-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tool-btn:disabled:active {
+  transform: none;
+}
+
+@media (min-width: 900px) {
+  .toolbar {
+    order: 1;
+    border-top: none;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+
+  .page-scroller {
+    order: 2;
+  }
+}
+
+/* ---------- tap-to-replay ---------- */
+
+/* wraps the Replay toggle + the RecordBar at the right edge of the toolbar */
+.record-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+/* compact audio bar; sits against the toolbar (above it on narrow screens,
+   directly under the header next to the top toolbar on wide screens) */
+.replay-bar {
+  order: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--bg-raised);
+  border-top: 1px solid var(--border);
+}
+
+.replay-time {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+/* thin native slider, gold via accent-color; 44px hit area, thin track */
+.replay-seek {
+  flex: 1;
+  min-width: 80px;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  accent-color: var(--accent);
+}
+
+.replay-seek:disabled {
+  opacity: 0.45;
+}
+
+.replay-pick {
+  flex: 0 1 auto;
+  min-height: 44px;
+  max-width: 40vw;
+  padding: 6px 10px;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.replay-status,
+.replay-hint {
+  flex: 0 0 auto;
+  font-size: 13px;
+}
+
+.replay-error {
+  flex: 0 0 auto;
+  font-size: 13px;
+  color: var(--danger);
+}
+
+@media (max-width: 699px) {
+  .replay-hint {
+    display: none;
+  }
+}
+
+/* transparent tap-capture layer over the ink canvas + text blocks while
+   replay mode is on; touch-action manipulation keeps native panning and
+   kills the double-tap-zoom delay */
+.replay-tap-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* translucent gold pulse at the tap point, 600ms fade */
+.tap-pulse {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+  background: rgba(216, 160, 92, 0.45);
+  pointer-events: none;
+  animation: tap-pulse 600ms ease-out forwards;
+}
+
+@keyframes tap-pulse {
+  from {
+    opacity: 1;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tap-pulse {
+    animation: tap-pulse-fade 600ms ease-out forwards;
+  }
+
+  @keyframes tap-pulse-fade {
+    from {
+      opacity: 0.9;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+}
+
+@media (min-width: 900px) {
+  .replay-bar {
+    order: 1;
+    border-top: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+/* amber note on the login card ("Session expired...") */
+.login-msg {
+  margin: 0;
+  color: var(--amber);
+  font-weight: 600;
+}
+
+/* ---------- recording ---------- */
+
+.record-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+/* The always-visible Record control (header, never the scrolling toolbar).
+   Ready = filled rust; off = rust outline (tap explains how to enable);
+   banned = dimmed (tap says the syllabus forbids it). */
+.record-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 18px;
+  border-radius: 12px;
+  border: 2px solid var(--rust);
+  background: var(--rust-fill);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background-color 180ms ease, transform 120ms ease, box-shadow 180ms ease;
+  box-shadow: 0 2px 10px rgba(185, 96, 37, 0.35);
+}
+
+.record-cta:hover {
+  background: var(--rust);
+}
+
+.record-cta:active {
+  transform: scale(0.98);
+}
+
+.rec-cta-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+}
+
+.record-cta.off {
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--rust-deep);
+  box-shadow: none;
+}
+
+.record-cta.off .rec-cta-dot {
+  background: var(--rust-deep);
+  box-shadow: none;
+}
+
+.record-cta.banned {
+  background: transparent;
+  color: var(--text-dim);
+  border-color: var(--border);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.record-cta.banned .rec-cta-dot {
+  background: var(--border);
+  box-shadow: none;
+}
+
+/* Header hosts Back / title / zoom / record; let it wrap on narrow screens so
+   Record can NEVER be pushed off-screen. The fixed sync badge floats top-right,
+   so the header reserves that corner - nothing may hide under the badge,
+   least of all the Record button. */
+.editor-header {
+  flex-wrap: wrap;
+  row-gap: 8px;
+  padding-right: calc(104px + env(safe-area-inset-right));
+}
+
+.editor-header .record-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.tool-btn.record {
+  border-color: var(--danger);
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.record-live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.rec-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--danger);
+  animation: rec-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes rec-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.tool-btn.stop {
+  border-color: var(--danger);
+  background: var(--danger-deep);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.record-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  top: calc(52px + env(safe-area-inset-top));
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--danger-deep);
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 12px 16px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+}
+
+.record-banner .btn {
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+}
+
+.record-toast,
+.editor-toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  z-index: 70;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 12px 18px;
+  max-width: min(480px, calc(100vw - 32px));
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+}
+
+.pending-chip {
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid #a86a00;
+  background: var(--amber);
+  color: #3a2a00;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* ---------- modals ---------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(4, 8, 12, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal {
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-class {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-class-name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.rec-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.rec-toggle input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+.settings-msg {
+  color: var(--amber);
+  margin: 0;
+}
+
+.doc-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.doc-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.doc-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.doc-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.doc-meta {
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+/* ---------- live lecture notes (v1.4) ---------- */
+
+/* gold-pulsing "Live" button next to the recording timer */
+.tool-btn.live-btn {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+  animation: live-glow 2s ease-in-out infinite;
+}
+
+@keyframes live-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(216, 160, 92, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(216, 160, 92, 0);
+  }
+}
+
+/* segment uploads behind (recording itself is unaffected) */
+.tool-btn.live-btn.degraded {
+  border-color: var(--amber);
+  color: var(--amber);
+  animation: none;
+}
+
+/* pulsing white dot shared by the LIVE pill and the live-view status pill */
+.live-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  flex: 0 0 auto;
+  animation: rec-pulse 1.2s ease-in-out infinite;
+}
+
+/* Library: rust "LIVE - <class>" pill above the class grid */
+.live-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  background: var(--rust-fill);
+  border: 1px solid var(--rust);
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 120ms ease;
+}
+
+.live-pill:hover {
+  background: var(--rust);
+}
+
+.live-pill:active {
+  transform: scale(0.99);
+}
+
+/* full-screen overlay above the editor/library (SyncBadge at 60 and the
+   failure banner/toasts at 70 stay visible; modals at 80 stay on top) */
+.live-view {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.live-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-raised);
+}
+
+.live-head .live-title {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  font-size: 18px;
+}
+
+.live-class-name {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.live-status-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--rust-fill);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.live-status-pill .live-dot {
+  width: 8px;
+  height: 8px;
+}
+
+.live-status-pill.ended {
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+.live-elapsed {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* "Connection lost - retrying..." while a poll fails; data stays on screen */
+.live-warn {
+  margin: 0;
+  padding: 8px 16px 0;
+  color: var(--amber);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* positioning context for the "Jump to latest" pill */
+.live-body {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.live-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling: touch;
+}
+
+.live-feed {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.live-empty {
+  margin: 0;
+  padding: 48px 16px;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.live-note-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.live-note-time {
+  flex: 0 0 auto;
+  padding-top: 3px;
+  color: var(--text-dim);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.live-note-row .kind-chip {
+  margin-top: 1px;
+}
+
+.live-note-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  word-break: break-word;
+}
+
+/* live note kind chips (lk- prefix so agenda chips keep their own colors);
+   text on each tint stays at >= ~7:1 like the agenda chips */
+.kind-chip.lk-topic {
+  background: #3d2f1c;
+  color: #ffd9a8;
+}
+
+.kind-chip.lk-definition {
+  background: #1e3a5f;
+  color: #a8cdf8;
+}
+
+.kind-chip.lk-keyword {
+  background: #14402e;
+  color: #8fe6bd;
+}
+
+.kind-chip.lk-note {
+  background: #37312a;
+  color: #d6cbb8;
+}
+
+/* the time-critical kinds pop in rust tones */
+.kind-chip.lk-deadline,
+.kind-chip.lk-date,
+.kind-chip.lk-event {
+  background: #4a2410;
+  color: #ffbe94;
+}
+
+/* dimmed raw-transcript tail under the notes */
+.live-tail {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--bg-raised);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.live-tail-label {
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+/* resume-following pill shown after the user scrolls up */
+.jump-latest {
+  position: absolute;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 2;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--cream);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-btn.live-btn {
+    animation: none;
+  }
+
+  .live-dot {
+    animation: none;
+  }
+}
+
+/* ---------- class files (v1.6) ---------- */
+
+.files-view {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 16px
+    calc(24px + env(safe-area-inset-bottom));
+}
+
+.files-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 16px;
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.files-head h2 {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+  min-width: 0;
+}
+
+.file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  row-gap: 8px;
+  min-height: 60px;
+  padding: 10px 14px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 180ms ease;
+}
+
+.file-row:hover {
+  border-color: var(--accent);
+}
+
+.file-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.file-name {
+  font-size: 15px;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.file-meta {
+  color: var(--text-dim);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.file-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.file-actions .btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ---------- DAWG OFFICE editor (v1.7) ---------- */
+
+.office-view {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.office-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+  padding-right: calc(104px + env(safe-area-inset-right));
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--border);
+}
+
+.office-title {
+  font-weight: 600;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.office-hint {
+  font-size: 13px;
+}
+
+.office-loading {
+  padding: 16px;
+}
+
+/* the editor paints its own chrome, so the mount just claims the space */
+.office-mount {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+/* ---------- sharing (v1.8) ---------- */
+
+.share-card .share-file {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.share-legal {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.share-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.share-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  row-gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.share-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.share-mode {
+  font-weight: 600;
+}
+
+.share-buttons {
+  display: flex;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+/* ---------- feedback (v1.9) ---------- */
+
+/* bottom-LEFT, deliberately: the mascot owns bottom-right and the toolbar
+   owns the bottom edge on narrow screens */
+.feedback-fab {
+  position: fixed;
+  left: calc(14px + env(safe-area-inset-left));
+  /* Clear of the toolbar. At 14px it sat directly on top of the Pen and Mark
+     buttons, which is both ugly and a mis-tap waiting to happen mid-lecture. */
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  z-index: 55;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-overlay);
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.feedback-fab:hover {
+  opacity: 1;
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.feedback-sheet {
+  position: fixed;
+  left: calc(12px + env(safe-area-inset-left));
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 75;
+  width: min(360px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: var(--bg-raised);
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(15, 10, 6, 0.6);
+}
+
+.feedback-kinds {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.feedback-text {
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  padding: 10px;
+  resize: vertical;
+  min-height: 72px;
+  font-family: inherit;
+}
+
+.feedback-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.feedback-toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 80;
+  background: var(--bg-overlay);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 14px;
+  box-shadow: 0 4px 18px rgba(15, 10, 6, 0.5);
+}
+
+/* ---------- split pane: materials | slides | scratchpad (v1.10) ---------- */
+
+/* Default (and every narrow window) is unchanged: the scroller is the body of
+   the editor. The split only becomes a grid when it is actually turned on. */
+.editor-split {
+  order: 1;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* .page-scroller carries `order: 1` for the editor's COLUMN layout (header 0,
+   scroller 1, toolbar 2). Inside this row container that order still applies,
+   which sorted the scratchpad (default order 0) ahead of it and put the
+   document on the left. Reset it: slides and their markup live on the left,
+   the scratchpad on the right. */
+/* The slides and their toolbar are one column. Ordering is explicit for all
+   four children because .page-scroller still carries order:1 for the editor's
+   outer COLUMN layout, which would otherwise sort things wrongly here. */
+.editor-split > .page-column {
+  order: 2;
+  /* Container query context. A media query is useless here: the pane's width
+     is set by the divider, not the window, so the toolbar has to respond to
+     its own column. */
+  container-type: inline-size;
+  container-name: pagecol;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.page-column > .page-scroller {
+  order: 1;
+  flex: 1;
+  min-height: 0;
+}
+
+.page-column > .toolbar {
+  order: 2;
+  flex: 0 0 auto;
+}
+
+.editor-split > .materials {
+  order: 1;
+}
+
+.editor-split > .scratchpad {
+  order: 4;
+}
+
+/* Width now comes from the divider, set inline as a flex-basis percentage.
+   Kept as a fallback for the first render before that applies. */
+.editor-split.on > .page-column {
+  flex: 1.15;
+}
+
+/* ---- draggable divider ---- */
+
+.split-divider {
+  order: 3;
+  flex: 0 0 6px;
+  cursor: col-resize;
+  background: var(--border);
+  position: relative;
+  touch-action: none;   /* the pointer drag must not scroll the page */
+}
+
+.split-divider::after {
+  /* A 6px strip is an unfair target, so widen the HIT area without widening
+     the visible line. */
+  content: "";
+  position: absolute;
+  inset: 0 -5px;
+}
+
+.split-divider:hover,
+.split-divider:active {
+  background: var(--accent);
+}
+
+.split-group {
+  display: flex;
+  gap: 6px;
+}
+
+/* ---- the scratchpad half ---- */
+
+.scratchpad {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border);
+  background: var(--bg-raised);
+}
+
+.scratchpad-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+
+.pad-tab {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.pad-tab:hover {
+  color: var(--text);
+}
+
+.pad-tab.active {
+  background: var(--bg-overlay);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+/* Stated in the UI, not just in the spec: the private pad is the default and
+   its guarantee should be visible without opening documentation. */
+.pad-note {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+.office-doc {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.office-doc .office-mount {
+  flex: 1;
+  min-height: 0;
+}
+
+.office-loading {
+  padding: 12px;
+}
+
+/* ---- the materials drill-down ---- */
+
+.materials {
+  flex: 0 0 260px;
+  min-width: 0;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  background: var(--bg-raised);
+  padding: 10px 12px 24px;
+}
+
+.materials-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.materials-group {
+  margin-bottom: 16px;
+}
+
+.materials-label {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.materials-empty {
+  font-size: 13px;
+  margin: 0;
+}
+
+.materials-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.materials-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 8px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.materials-row.static {
+  cursor: default;
+}
+
+.materials-row:not(.static):hover {
+  background: var(--bg-overlay);
+  border-color: var(--accent);
+}
+
+.materials-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.materials-meta {
+  flex: 0 0 auto;
+  font-size: 11px;
+}
+
+/* No split below the threshold: two cramped panes are worse than one good one. */
+@media (max-width: 1179px) {
+  .editor-split.on > .page-column {
+    flex: 1;
+  }
+  .scratchpad,
+  .materials {
+    display: none;
+  }
+}
+
+/* ---------- selectable PDF text (v1.11) ---------- */
+
+/* A local rule set rather than importing pdfjs-dist/web/pdf_viewer.css: that
+   file carries viewer chrome we do not use, and its .textLayer contract is
+   internal to pdf.js and changed between v3 and v4. These are the rules
+   selection actually needs. Notably NOT copied: touch-action:none from
+   .textLayer.highlighting, which would break scrolling on the iPad. */
+.text-layer {
+  position: absolute;
+  /* top/left only, never `inset: 0`. The TextLayer constructor writes explicit
+     inline width/height onto this element (as calc() over --scale-factor), and
+     pinning right/bottom as well over-constrains the box. */
+  top: 0;
+  left: 0;
+  overflow: clip;
+  line-height: 1;
+  transform-origin: 0 0;
+  z-index: 1;              /* above the raster, below the ink */
+  forced-color-adjust: none;
+}
+
+.text-layer span,
+.text-layer br {
+  position: absolute;
+  white-space: pre;
+  transform-origin: 0 0;
+  color: transparent;      /* the glyphs are painted on the canvas beneath */
+  cursor: text;
+  margin: 0;
+}
+
+/* Selection has to be visible even though the text itself is transparent. */
+.text-layer ::selection {
+  background: rgba(36, 88, 230, 0.35);
+}
+
+/* pdf.js appends this sentinel to terminate a selection cleanly. */
+.text-layer .endOfContent {
+  position: absolute;
+  inset: 100% 0 0;
+  display: block;
+  user-select: none;
+  cursor: default;
+}
+
+/* While selecting, typed text blocks must not swallow the drag. Without this a
+   selection that crosses a text block dies mid-drag, which reads as the
+   feature being broken rather than as a hit-test collision. */
+.page-wrap.selecting .textblock {
+  pointer-events: none;
+}
+
+/* Full-width scratchpad: the slides step aside so the ribbon has room.
+   Materials stays available, since looking something up is exactly why you
+   would widen the document in the first place. */
+.editor-split.pad-full > .page-column {
+  display: none;
+}
+
+.editor-split.pad-full .scratchpad {
+  flex: 1;
+  border-left: none;
+}
+
+.pad-expand {
+  margin-left: 8px;
+}
+
+.scratchpad-tabs .pad-note + .pad-expand {
+  margin-left: 8px;
+}
+
+/* pdf.js appends a hidden measurement canvas to <body> for text metrics.
+   Without this it sits in the page as a stray 300x150 box. */
+.hiddenCanvasElement {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/* ---------- PUP (v1.12) ---------- */
+
+/* Bottom left, above the Feedback button. Deliberately quiet: a button with a
+   count, never a panel that appears over the slides on its own. */
+.pup-fab {
+  position: fixed;
+  left: calc(14px + env(safe-area-inset-left));
+  bottom: calc(140px + env(safe-area-inset-bottom));
+  z-index: 56;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-overlay);
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.pup-fab:hover { opacity: 1; color: var(--text); border-color: var(--accent); }
+
+/* Something is waiting. A colour change and a count, not a popup. */
+.pup-fab.has {
+  opacity: 1;
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.pup-fab.off {
+  cursor: default;
+  opacity: 0.45;
+  font-weight: 600;
+}
+
+.pup-badge {
+  display: inline-block;
+  margin-left: 8px;
+  min-width: 18px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  text-align: center;
+}
+
+.pup-panel {
+  position: fixed;
+  left: calc(12px + env(safe-area-inset-left));
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 76;
+  width: min(400px, calc(100vw - 24px));
+  max-height: min(560px, calc(100vh - 140px));
+  overflow-y: auto;
+  padding: 14px;
+  background: var(--bg-raised);
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(15, 10, 6, 0.6);
+}
+
+.pup-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pup-head .btn { margin-left: auto; }
+.pup-sub { font-size: 12px; }
+.pup-empty { font-size: 13px; margin: 4px 0 0; }
+
+.pup-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+
+.pup-item {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--bg-overlay);
+}
+
+/* Honest uncertainty is useful; it should look quieter, not hidden. */
+.pup-item.conf-low { border-left-color: var(--text-dim); opacity: 0.85; }
+
+.pup-kind {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+
+.pup-t, .pup-low { font-size: 11px; text-transform: none; letter-spacing: 0; }
+.pup-text { margin: 0 0 6px; font-size: 14px; line-height: 1.45; }
+
+/* The quote PUP is answering. This is how Pat checks it rather than trusts it. */
+.pup-basis {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.pup-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ---------- toolbar under a narrow column (v1.13) ----------
+   Driven by the COLUMN's width, so it reacts as the divider moves. */
+
+.tool-group-end { margin-left: auto; }
+
+@container pagecol (max-width: 760px) {
+  .toolbar { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  .toolbar .tool-btn { padding: 6px 9px; font-size: 12px; }
+  .toolbar .swatch { width: 26px; height: 26px; }
+  .tool-group { gap: 4px; }
+  .tool-group-end { margin-left: 0; }
+}
+
+@container pagecol (max-width: 560px) {
+  .toolbar { gap: 4px; }
+  .toolbar .tool-btn { padding: 5px 7px; font-size: 11px; }
+  .toolbar .swatch { width: 22px; height: 22px; }
+}
+
+/* Feedback is a toolbar button now, not a floating pill. Floating controls
+   over the page were covering the pen tools once the column narrowed. */
+.toolbar .feedback-fab {
+  position: static;
+  bottom: auto;
+  left: auto;
+  min-height: 32px;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+/* PUP inline chip, shown next to the timer while recording. */
+.pup-inline { font-weight: 700; letter-spacing: 0.03em; }
+.pup-inline.has { border-color: var(--accent); color: var(--text); }
+
+/* The LIVE banner is now a pill with two controls: tap the body to watch,
+   Stop to end it. Stop is visually secondary but always reachable. */
+.live-pill { display: flex; align-items: stretch; gap: 0; padding: 0; overflow: hidden; }
+
+.live-pill-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  padding: 8px 14px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.live-stop {
+  flex: 0 0 auto;
+  background: transparent;
+  border: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.28);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  padding: 8px 14px;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.live-stop:hover { opacity: 1; background: rgba(0, 0, 0, 0.18); }
