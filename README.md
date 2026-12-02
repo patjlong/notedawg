@@ -19,7 +19,24 @@ A self-hosted lecture notebook for marking up slides, recording permitted lectur
 
 I wanted to write on lecture slides on my iPad, then find the relevant part of the audio when I studied on my laptop. I built NoteDawg to keep those pieces together and make recording permissions a setting I could enforce for each class.
 
-I directed the design and controls. AI coding assistants, including Claude Code and Codex, helped implement and review the code.
+## How I build with AI
+
+I do not build with one coding assistant. I combine and orchestrate several: Claude Code, Codex, Gemini through Antigravity, Grok (the Grok CLI and my Grok Bot), local Qwen models, Inkling 2 Mini models I run with llama.cpp on my own Mac mini, and other open source tools. On NoteDawg I directed the design and controls.
+
+These tools worked on this project:
+
+- Claude Code with Claude Fable 5 co-wrote the code with me for v1.0 to v1.8: the contracts, server, worker, React PWA, ink engine, login, live notes, ONLYOFFICE bridge, and share links.
+- Claude, committing under its own agent identity, built v1.9 to v1.12: feedback capture, split pane, Ollama auto-start, the PDF text layer, office document save fixes with an SSRF fix, and PUP v1.12.
+- Claude Code with Claude Opus 5 wrote the v1.14 PUP shared-document feature and a server hardening script, then fixed that script.
+- Cursor co-authored the portfolio review commit that applied the source-map-js audit fix and wrote the limitations text.
+
+The app also calls models while it runs:
+
+- faster-whisper (distil-large-v3, medium.en, small.en) transcribes lectures in the worker, GPU first with a CPU fallback.
+- Ollama running llama3.2 locally extracts live lecture notes and runs PUP, the in-lecture study partner. A regex fallback covers the notes when Ollama is down, and the model is unloaded after a session.
+- In my full setup, a scheduled Claude Code skill (not included in this snapshot) drives the worker, writes style notes from transcripts, posts lecture action items, and triages in-app feedback.
+
+This portfolio copy was prepared by Codex, independently reviewed by Grok, and orchestrated and leak-screened by Claude Code, with me directing and approving.
 
 ## Architecture
 
