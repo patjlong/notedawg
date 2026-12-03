@@ -145,8 +145,9 @@ export function ShareDialog({ file, onClose }: { file: FileMeta; onClose: () => 
         <section>
           <p className="dim share-legal">
             Sharing an edit link makes that person a network user of DAWG
-            OFFICE. Under the AGPL that obliges offering them the source of this
-            build, so publish the repo before sharing widely. See LICENSING.md.
+            OFFICE, which runs on ONLYOFFICE Document Server (AGPL v3). Under the
+            AGPL that obliges offering them the corresponding source, so publish
+            the repo before sharing widely. See LICENSING.md.
           </p>
         </section>
       </div>
