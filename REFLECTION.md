@@ -23,3 +23,11 @@ I am a business information systems student, not a computer science major or dee
 ## What I'd do differently
 
 In Edge, the embedded document editor still stalls silently in its iframe after four wrong guesses, so Chrome is default with Edge as fallback; I would add server diagnostics before guessing across boundaries.
+
+## Skills applied
+
+- I used TypeScript, React, Pointer Events, pdf.js, and perfect-freehand to keep annotation and document rendering in separate layers.
+- I used IndexedDB and a sync queue to keep local edits accessible when the server was temporarily unreachable.
+- I built a Python stdlib HTTP API with file-backed persistence, session cookies, streaming uploads, and byte-range playback.
+- I used faster-whisper to turn audio into timestamped text and connected the result to the original recording and note.
+- I designed course-level permissions for recording and AI-assisted notes and exercised those boundaries with HTTP integration tests.
